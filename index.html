@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dampak Kebencanaan – Geografi Kelas 11</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #e63946; --orange: #f4802a; --yellow: #ffd60a;
+    --green: #2ec4b6; --blue: #1d3557; --light-blue: #457b9d;
+    --card-shadow: 0 8px 32px rgba(0,0,0,0.13);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; background: linear-gradient(135deg, #1d3557 0%, #457b9d 50%, #a8dadc 100%); min-height: 100vh; color: #1d3557; overflow-x: hidden; }
+  
+  /* ===== COVER ===== */
+  #cover {
+    position: fixed; inset: 0; z-index: 999;
+    background: linear-gradient(160deg, #050e1d 0%, #1d3557 45%, #2d6a8a 75%, #8ecfd4 100%);
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; padding: 40px 24px;
+    transition: opacity .9s ease, transform .9s ease;
+    overflow-y: auto;
+  }
+  #cover.hide { opacity: 0; transform: scale(1.06); pointer-events: none; }
+  
+  .cover-stars { position: absolute; inset: 0; overflow: hidden; pointer-events: none; min-height: 100%; }
+  .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle var(--d,2s) ease-in-out infinite alternate; }
+  @keyframes twinkle { 0%{opacity:.08;transform:scale(1)} 100%{opacity:.95;transform:scale(1.5)} }
+  
+  .cover-floats { position: absolute; inset: 0; pointer-events: none; overflow: hidden; min-height: 100%; }
+  .float-emoji { position: absolute; font-size: 32px; animation: floatUp var(--d2,12s) linear infinite; opacity: 0; }
+  @keyframes floatUp { 0%{transform:translateY(108vh) rotate(0deg);opacity:0} 8%{opacity:.15} 92%{opacity:.15} 100%{transform:translateY(-8vh) rotate(400deg);opacity:0} }
+  
+  .cover-inner { position: relative; z-index: 2; max-width: 600px; margin: auto; }
+  .cover-badge {
+    display: inline-block; background: var(--yellow); color: var(--blue);
+    font-weight: 900; font-size: 12px; padding: 6px 18px; border-radius: 99px;
+    letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 22px;
+    animation: glowPulse 2.5s ease-in-out infinite;
+  }
+  @keyframes glowPulse { 0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.4)} 50%{box-shadow:0 0 0 14px rgba(255,214,10,0)} }
+  
+  .cover-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(36px, 8vw, 80px); color: #fff;
+    line-height: 1.0; text-shadow: 4px 4px 0 rgba(0,0,0,.3);
+    margin-bottom: 14px;
+    animation: fadeSlide .9s cubic-bezier(.25,.46,.45,.94) both;
+  }
+  @keyframes fadeSlide { 0%{transform:translateY(-30px);opacity:0} 100%{transform:translateY(0);opacity:1} }
+  .cover-title .y { color: var(--yellow); }
+  .cover-title .s { color: #a8dadc; }
+  
+  .cover-sub {
+    color: rgba(255,255,255,.72); font-size: 16px;
+    line-height: 1.65; margin-bottom: 32px; max-width: 460px; margin-left: auto; margin-right: auto;
+    animation: fadeSlide .9s .12s both;
+  }
+  
+  .cover-pills {
+    display: flex; flex-wrap: wrap; gap: 9px; justify-content: center;
+    margin-bottom: 38px;
+    animation: fadeSlide .9s .22s both;
+  }
+  .cover-pill { background: rgba(255,255,255,.1); color: #fff; border: 1.5px solid rgba(255,255,255,.25); border-radius: 99px; padding: 7px 15px; font-size: 13px; font-weight: 700; }
+  
+  .cover-btn {
+    background: var(--yellow); color: var(--blue);
+    border: none; border-radius: 99px; padding: 20px 56px;
+    font-family: 'Fredoka One', cursive; font-size: 24px;
+    cursor: pointer; letter-spacing: .3px;
+    box-shadow: 0 10px 40px rgba(255,214,10,.5);
+    transition: all .22s;
+    animation: fadeSlide .9s .32s both;
+  }
+  .cover-btn:hover { transform: translateY(-5px) scale(1.04); box-shadow: 0 18px 50px rgba(255,214,10,.6); }
+  .cover-btn:active { transform: scale(.97); }
+  
+  .music-hint {
+    position: relative; margin-top: 30px;
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18);
+    border-radius: 99px; padding: 9px 22px;
+    color: rgba(255,255,255,.6); font-size: 13px; font-weight: 700; white-space: nowrap;
+    animation: fadeSlide .9s .52s both;
+  }
+  .note-anim { animation: noteBounce 1.3s ease-in-out infinite; display: inline-block; }
+  @keyframes noteBounce { 0%,100%{transform:translateY(0) rotate(-5deg)} 50%{transform:translateY(-5px) rotate(5deg)} }
+  
+  /* ===== MINI PLAYER ===== */
+  #mini-player {
+    position: fixed; bottom: 20px; right: 20px; z-index: 100;
+    background: rgba(20,40,70,.88); backdrop-filter: blur(16px);
+    border: 1.5px solid rgba(255,255,255,.15); border-radius: 99px;
+    padding: 10px 16px; display: none; align-items: center; gap: 12px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.4); color: #fff; max-width: 260px;
+    animation: slideUpIn .4s ease;
+  }
+  @keyframes slideUpIn { 0%{transform:translateY(24px);opacity:0} 100%{transform:translateY(0);opacity:1} }
+  #mini-player.on { display: flex; }
+  .m-disc {
+    width: 34px; height: 34px; min-width: 34px; border-radius: 50%;
+    background: var(--yellow); display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+  }
+  .m-disc.spin { animation: discSpin 4s linear infinite; }
+  @keyframes discSpin { 100%{transform:rotate(360deg)} }
+  .m-info { flex: 1; overflow: hidden; }
+  .m-title { font-size: 11.5px; color: rgba(255,255,255,.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-stat { font-size: 11px; color: rgba(255,255,255,.45); }
+  .m-btn { background: rgba(255,255,255,.12); border: none; border-radius: 50%; width: 30px; height: 30px; color: #fff; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s; }
+  .m-btn:hover { background: rgba(255,255,255,.28); }
+  
+  /* ===== APP & BACK BUTTON ===== */
+  #app { display: none; position: relative; }
+  #app.on { display: block; animation: fadeSlide .6s ease; }
+  
+  .back-home-btn {
+    position: absolute; top: 20px; left: 24px; z-index: 50;
+    background: rgba(255,255,255,0.15); color: #fff; border: 2px solid rgba(255,255,255,0.3);
+    padding: 8px 20px; border-radius: 99px; font-family: 'Nunito', sans-serif; font-weight: 800;
+    font-size: 14px; cursor: pointer; transition: all 0.25s; display: flex; align-items: center; gap: 6px;
+  }
+  .back-home-btn:hover { background: var(--yellow); color: var(--blue); border-color: var(--yellow); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+  
+  .hero { text-align: center; padding: 60px 20px 28px; }
+  .hero-badge { display: inline-block; background: var(--yellow); color: #1d3557; font-weight: 800; font-size: 13px; padding: 5px 16px; border-radius: 99px; margin-bottom: 14px; letter-spacing: 1px; text-transform: uppercase; animation: noteBounce 1.8s infinite; }
+  .hero h1 { font-family: 'Fredoka One', cursive; font-size: clamp(28px,5vw,56px); color: #fff; line-height: 1.1; text-shadow: 3px 3px 0 rgba(0,0,0,.25); margin-bottom: 10px; }
+  .hero h1 span { color: var(--yellow); }
+  .hero p { color: rgba(255,255,255,.82); font-size: 15px; max-width: 540px; margin: 0 auto; }
+  
+  .nav-tabs { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 24px 20px; }
+  .tab-btn { background: rgba(255,255,255,.16); color: #fff; border: 2px solid rgba(255,255,255,.3); border-radius: 99px; padding: 10px 20px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; transition: all .22s; display: flex; align-items: center; gap: 7px; }
+  .tab-btn:hover, .tab-btn.active { background: var(--yellow); color: var(--blue); border-color: var(--yellow); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+  
+  .section { display: none; }
+  .section.active { display: block; }
+  
+  /* materi cards */
+  .materi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; padding: 0 24px 40px; max-width: 1100px; margin: 0 auto; }
+  .bencana-card { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: var(--card-shadow); transition: transform .22s, box-shadow .22s; display: flex; flex-direction: column; }
+  .bencana-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,.18); }
+  .card-header { padding: 20px 20px 12px; display: flex; align-items: center; gap: 14px; }
+  .card-emoji { font-size: 40px; line-height: 1; }
+  .card-title { font-family: 'Fredoka One', cursive; font-size: 20px; color: var(--blue); }
+  .card-subtitle { font-size: 12px; color: #888; font-weight: 600; text-transform: uppercase; }
+  .card-body { padding: 0 20px 20px; font-size: 14px; line-height: 1.65; color: #444; flex: 1; }
+  .card-body p { margin-top: 8px; font-size: 13.5px; line-height: 1.6; color: #555; }
+  .card-tag { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 99px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .5px; }
+  .tag-red { background: #fde8ea; color: #c0182c; }
+  .tag-orange { background: #fff0e0; color: #b85c0a; }
+  .tag-blue { background: #e0f0ff; color: #1a5c99; }
+  .tag-yellow { background: #fffadb; color: #856a00; }
+  .tag-gray { background: #f0f0f0; color: #555; }
+  
+  .detail-section { max-height: 0; overflow: hidden; transition: max-height .4s ease; background: #f8fafd; border-top: 1.5px solid #e8f0f7; }
+  .detail-section.open { max-height: 600px; overflow-y: auto; }
+  .detail-section .inner { padding: 16px 20px 18px; }
+  .detail-section h4 { font-size: 13px; font-weight: 800; color: var(--light-blue); margin-bottom: 6px; margin-top: 10px; text-transform: uppercase; }
+  .detail-section h4:first-child { margin-top: 0; }
+  .detail-section p { font-size: 13.5px; line-height: 1.6; color: #555; margin-bottom: 8px; }
+  .expand-btn { width: 100%; background: none; border: none; border-top: 1px solid #e8f0f7; padding: 12px; font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700; color: var(--light-blue); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: background .15s; }
+  .expand-btn:hover { background: #f0f6ff; }
+  .expand-arrow { transition: transform .3s; display: inline-block; }
+  .expand-arrow.open { transform: rotate(180deg); }
+  
+  /* video */
+  .video-wrap { max-width: 760px; margin: 0 auto; padding: 0 24px 40px; }
+  .video-card { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: var(--card-shadow); }
+  .video-card video { width: 100%; display: block; max-height: 420px; background: #000; }
+  .video-info { padding: 20px 24px; }
+  .video-info h3 { font-family: 'Fredoka One', cursive; font-size: 22px; color: var(--blue); margin-bottom: 6px; }
+  .video-info p { font-size: 14px; color: #666; }
+  
+  /* majalah & modul */
+  .majalah-wrap { max-width: 900px; margin: 0 auto; padding: 0 24px 40px; }
+  .majalah-card { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: var(--card-shadow); margin-bottom: 24px; }
+  .majalah-card iframe { width: 100%; height: 560px; border: none; display: block; }
+  .majalah-info { padding: 14px 20px; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .majalah-info a { background: var(--blue); color: #fff; padding: 10px 22px; border-radius: 99px; font-weight: 800; font-size: 14px; text-decoration: none; transition: background .2s; }
+  .majalah-info a:hover { background: var(--light-blue); }
+  .majalah-info span { font-size: 13px; color: #888; font-weight: 600; }
+  .section-title-white { font-family: 'Fredoka One', cursive; font-size: 24px; color: #fff; text-align: center; margin: 20px 0 16px; text-shadow: 2px 2px 0 rgba(0,0,0,.2); }
+  
+  /* kuis */
+  .kuis-wrap { max-width: 700px; margin: 0 auto; padding: 0 24px 40px; }
+  .kuis-intro-card { background: #fff; border-radius: 20px; padding: 28px; box-shadow: var(--card-shadow); text-align: center; margin-bottom: 20px; }
+  .kuis-intro-card h2 { font-family: 'Fredoka One', cursive; font-size: 26px; color: var(--blue); margin-bottom: 8px; }
+  .kuis-intro-card p { color: #666; font-size: 15px; margin-bottom: 20px; }
+  .kuis-start-btn { background: var(--red); color: #fff; border: none; border-radius: 99px; padding: 14px 36px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 17px; cursor: pointer; transition: all .22s; box-shadow: 0 6px 20px rgba(230,57,70,.35); }
+  .kuis-start-btn:hover { transform: translateY(-3px); }
+  .quiz-container { display: none; }
+  .quiz-container.active { display: block; }
+  .quiz-card { background: #fff; border-radius: 20px; padding: 28px; box-shadow: var(--card-shadow); }
+  .quiz-progress { display: flex; gap: 4px; margin-bottom: 20px; flex-wrap: wrap; }
+  .quiz-progress .dot { flex: 1; min-width: 15px; height: 6px; border-radius: 99px; background: #e8e8e8; transition: background .3s; }
+  .quiz-progress .dot.done { background: var(--green); }
+  .quiz-progress .dot.current { background: var(--orange); }
+  .quiz-q { font-size: 17px; font-weight: 800; color: var(--blue); margin-bottom: 6px; line-height: 1.45; }
+  .quiz-qnum { font-size: 12px; color: #aaa; font-weight: 700; margin-bottom: 14px; text-transform: uppercase; letter-spacing: .5px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-opt { background: #f7faff; border: 2px solid #dde9f7; border-radius: 12px; padding: 13px 16px; font-size: 14.5px; font-weight: 600; color: #333; cursor: pointer; text-align: left; font-family: 'Nunito', sans-serif; transition: all .18s; display: flex; align-items: center; gap: 10px; }
+  .quiz-opt:hover:not(:disabled) { background: #e8f2ff; border-color: var(--light-blue); }
+  .quiz-opt.correct { background: #d4f7f0; border-color: var(--green); color: #0d7a70; }
+  .quiz-opt.wrong { background: #fde8ea; border-color: var(--red); color: #c0182c; }
+  .quiz-opt:disabled { cursor: default; }
+  .quiz-label { width: 26px; height: 26px; min-width: 26px; border-radius: 50%; background: #dde9f7; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--light-blue); }
+  .quiz-opt.correct .quiz-label { background: var(--green); color: #fff; }
+  .quiz-opt.wrong .quiz-label { background: var(--red); color: #fff; }
+  .quiz-feedback { margin-top: 14px; padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: #d4f7f0; color: #0d7a70; }
+  .quiz-feedback.wrong { background: #fde8ea; color: #c0182c; }
+  .quiz-next-btn { margin-top: 16px; width: 100%; background: var(--blue); color: #fff; border: none; border-radius: 12px; padding: 14px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 16px; cursor: pointer; display: none; transition: background .2s; }
+  .quiz-next-btn.show { display: block; }
+  .quiz-next-btn:hover { background: var(--light-blue); }
+  .quiz-result { background: #fff; border-radius: 20px; padding: 40px 28px; box-shadow: var(--card-shadow); text-align: center; display: none; }
+  .quiz-result.show { display: block; animation: popIn .5s cubic-bezier(.175,.885,.32,1.4); }
+  @keyframes popIn { 0%{transform:scale(.7);opacity:0} 100%{transform:scale(1);opacity:1} }
+  .result-score { font-family: 'Fredoka One', cursive; font-size: 72px; line-height: 1; margin: 16px 0 8px; }
+  .result-label { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+  .result-msg { font-size: 15px; color: #777; margin-bottom: 24px; }
+  .result-grade { display: inline-block; padding: 8px 28px; border-radius: 99px; font-size: 18px; font-weight: 900; margin-bottom: 24px; }
+  .retry-btn { background: var(--orange); color: #fff; border: none; border-radius: 99px; padding: 13px 32px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 16px; cursor: pointer; transition: all .22s; }
+  .retry-btn:hover { transform: translateY(-2px); }
+
+  /* game */
+  .game-wrap { max-width: 600px; margin: 0 auto; padding: 0 24px 40px; text-align: center; }
+  .memory-game { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; perspective: 1000px; margin-top: 20px; }
+  .memory-card { width: 100%; aspect-ratio: 1/1; position: relative; transform-style: preserve-3d; transition: transform .5s; cursor: pointer; }
+  .memory-card.flip { transform: rotateY(180deg); }
+  .front-face, .back-face { width: 100%; height: 100%; position: absolute; border-radius: 12px; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; box-shadow: var(--card-shadow); }
+  .front-face { background: #fff; transform: rotateY(180deg); color: var(--blue); font-size: clamp(12px, 3.5vw, 16px); font-weight: 900; text-align: center; padding: 4px; line-height: 1.2; word-wrap: break-word; }
+  .back-face { background: #dde9f7; color: var(--light-blue); font-size: clamp(24px, 8vw, 40px); }
+  .game-stats { display: flex; justify-content: center; gap: 20px; margin-bottom: 20px; font-weight: 800; color: var(--blue); font-size: 16px; }
+  
+  .footer { text-align: center; padding: 20px; color: rgba(255,255,255,.55); font-size: 13px; }
+  .blob { position: fixed; border-radius: 50%; filter: blur(80px); opacity: .12; z-index: 0; pointer-events: none; }
+  .blob1 { width: 400px; height: 400px; background: #ffd60a; top: -100px; right: -100px; animation: blobMove 10s ease-in-out infinite alternate; }
+  .blob2 { width: 300px; height: 300px; background: #e63946; bottom: 10%; left: -80px; animation: blobMove 14s ease-in-out infinite alternate-reverse; }
+  @keyframes blobMove { 0%{transform:translate(0,0)} 100%{transform:translate(40px,40px)} }
+  .rel { position: relative; z-index: 1; }
+  @media(max-width:600px) { .materi-grid { grid-template-columns: 1fr; } .tab-btn { font-size: 13px; padding: 9px 14px; } .back-home-btn { top: 12px; left: 12px; font-size: 12px; padding: 6px 14px; } }
+</style>
+</head>
+<body>
+<!-- COVER -->
+<div id="cover">
+  <div class="cover-stars" id="cstars"></div>
+  <div class="cover-floats" id="cfloats"></div>
+  <div class="cover-inner">
+    <div class="cover-badge">🌍 Geografi · Kelas 11 SMA</div>
+    <h1 class="cover-title">Dampak<br><span class="y">Kebencanaan</span><br><span class="s">Terhadap Kehidupan</span></h1>
+    <p class="cover-sub">Pelajari dampak bencana alam Indonesia dengan cara yang seru, interaktif, dan pastinya nggak bikin ngantuk!</p>
+    <div class="cover-pills">
+      <span class="cover-pill">🌋 Letusan Gunung Berapi</span>
+      <span class="cover-pill">⛰️ Tanah Longsor</span>
+      <span class="cover-pill">🫨 Gempa Bumi</span>
+      <span class="cover-pill">🌵 Kekeringan</span>
+      <span class="cover-pill">🚣🏿‍♂️ Banjir</span>
+      <span class="cover-pill">🔥 Kebakaran Hutan</span>
+      <span class="cover-pill">🌊 Tsunami</span>
+      <span class="cover-pill">🌪️ Angin Puting Beliung</span>
+    </div>
+    <button class="cover-btn" onclick="enterApp()">✨ Ayo Belajar!</button>
+    <p class="cover-hint">Klik tombol untuk mulai</p>
+  </div>
+  <div class="music-hint">
+    <span class="note-anim">♪</span> Lagu akan diputar otomatis saat masuk
+  </div>
+</div>
+ 
+<!-- AUDIO -->
+<audio id="bga" loop>
+  <source src="Laufey good mood playlist [Instrumental and Rain] - (64 Kbps) (1).mp3" type="audio/mpeg">
+</audio>
+ 
+<!-- MINI PLAYER -->
+<div id="mini-player">
+  <div class="m-disc" id="mdisc">🎵</div>
+  <div class="m-info">
+    <div class="m-title">Laufey – Good Mood Playlist ♪</div>
+    <div class="m-stat" id="mstat">Sedang diputar</div>
+  </div>
+  <button class="m-btn" id="mbtn" onclick="toggleAudio()">⏸</button>
+</div>
+ 
+<!-- APP -->
+<div id="app">
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="rel">
+    <button class="back-home-btn" onclick="backToHome()">🏠 Kembali</button>
+    
+    <div class="hero">
+      <div class="hero-badge">🌍 Geografi Kelas 11 · SMA</div>
+      <h1>Dampak <span>Kebencanaan</span><br>Terhadap Kehidupan</h1>
+      <p>Pelajari dampak berbagai jenis bencana alam dengan cara seru, interaktif, dan nggak bikin ngantuk! 🔥</p>
+    </div>
+ 
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="showSec('materi',0)">📚 Materi</button>
+      <button class="tab-btn" onclick="showSec('video',1)">🎬 Video</button>
+      <button class="tab-btn" onclick="showSec('majalah',2)">📰 Majalah</button>
+      <button class="tab-btn" onclick="showSec('modul',3)">📖 Modul</button>
+      <button class="tab-btn" onclick="showSec('kuis',4)">🎯 Kuis</button>
+      <button class="tab-btn" onclick="showSec('game',5)">🎮 Game</button>
+    </div>
+ 
+    <!-- MATERI -->
+    <div id="materi" class="section active">
+      <div class="materi-grid">
+ 
+        <div class="bencana-card">
+          <div class="card-header"><span class="card-emoji">🌋</span><div><div class="card-subtitle">Bencana #1</div><div class="card-title">Letusan Gunung Berapi</div></div></div>
+          <div class="card-body">
+            <span class="card-tag tag-red">Vulkanik</span>
+            <p><strong>Pengertian:</strong> Peristiwa keluarnya magma dari perut bumi melalui retakan kerak bumi atau kepundan gunung api yang didorong oleh gas bertekanan tinggi.</p>
+          </div>
+          <button class="expand-btn" onclick="toggleDetail(this)">Lihat Dampak & Kasus <span class="expand-arrow">▼</span></button>
+          <div class="detail-section">
+            <div class="inner">
+              <h4>Dampak</h4>
+              <p>Merusak lahan pertanian dan permukiman warga akibat awan panas, lava, lahar, dan material abu vulkanik. Abu yang beterbangan juga dapat mengganggu jalur transportasi udara serta memaksa ribuan warga untuk evakuasi. Di sisi lain, abu vulkanik dapat menyuburkan tanah dalam jangka panjang.</p>
+              <h4>Kasus di Indonesia</h4>
+              <p>Letusan Gunung Kelud (2014), Letusan Gunung Semeru (2021), Letusan Gunung Agung (2017).</p>
+            </div>
+          </div>
+        </div>
+ 
+        <div class="bencana-card">
+          <div class="card-header"><span class="card-emoji">⛰️</span><div><div class="card-subtitle">Bencana #2</div><div class="card-title">Tanah Longsor</div></div></div>
+          <div class="card-body">
+            <span class="card-tag tag-orange">Geologis</span>
+            <p><strong>Pengertian:</strong> Gerakan massa material pembentuk lereng berupa batuan, bahan rombakan, tanah, maupun material campuran yang menuruni tebing.</p>
+          </div>
+          <button class="expand-btn" onclick="toggleDetail(this)">Lihat Dampak & Kasus <span class="expand-arrow">▼</span></button>
+          <div class="detail-section">
+            <div class="inner">
+              <h4>Dampak</h4>
+              <p>Hilangnya tempat tinggal dan hancurnya harta benda, rusaknya infrastruktur vital seperti jalan dan jembatan, timbulnya korban jiwa karena tertimbun longsoran, serta berisiko tinggi mencemari sungai dan mengancam sumber air bersih.</p>
+              <h4>Kasus di Indonesia</h4>
+              <p>Tanah longsor di Banjarnegara (2014), Tanah longsor di Sukajaya, Bogor (2020).</p>
+            </div>
+          </div>
+        </div>
+ 
+        <div class="bencana-card">
+          <div class="card-header"><span class="card-emoji">𫄱</span><div><div class="card-subtitle">Bencana #3</div><div class="card-title">Gempa Bumi</div></div></div>
+          <div class="card-body">
+            <span class="card-tag tag-red">Tektonik</span>
+            <p><strong>Pengertian:</strong> Getaran atau guncangan dahsyat di permukaan bumi akibat pelepasan energi secara tiba-tiba dari bawah permukaan yang menciptakan gelombang seismik.</p>
+          </div>
+          <button class="expand-btn" onclick="toggleDetail(this)">Lihat Dampak & Kasus <span class="expand-arrow">▼</span></button>
+          <div class="detail-section">
+            <div class="inner">
+              <h4>Dampak</h4>
+              <p>Mengakibatkan bangunan dan rumah penduduk runtuh, menghancurkan fasilitas umum, memutus jaringan listrik dan komunikasi, memicu terjadinya bencana turunan seperti tsunami dan tanah longsor, serta dapat menaikkan mineral dan batuan berharga ke permukaan.</p>
+              <h4>Kasus di Indonesia</h4>
+              <p>Gempa dahsyat Aceh (2004), Gempa Lombok (2018), Gempa Cianjur (2022).</p>
+            </div>
+          </div>
+        </div>
+ 
+        <div class="bencana-card">
+          <div class="card-header"><span class="card-emoji">🌵</span><div><div class="card-subtitle">Bencana #4</div><div class="card-title">Kekeringan</div></div></div>
+          <div class="card-body">
+            <span class="card-tag tag-yellow">Klimatologis</span>
+            <p><strong>Pengertian:</strong> Kondisi defisit atau kekurangan pasokan air secara ekstrem pada suatu wilayah dalam jangka waktu berkepanjangan.</p>
+          </div>
+          <button class="expand-btn" onclick="toggleDetail(this)">Lihat Dampak & Kasus <span class="expand-arrow">▼</span></button>
+          <div class="detail-section">
+            <div class="inner">
+              <h4>Dampak</h4>
+              <p>Menyebabkan gagal panen (puso), ancaman krisis ketahanan pangan, matinya hewan ternak peliharaan, kekurangan air bersih yang memicu konflik sosial, serta memperbesar peluang terbakarnya lahan.</p>
+              <h4>Kasus di Indonesia</h4>
+              <p>Kekeringan panjang akibat fenomena El Nino di wilayah Jawa Barat, NTT, dan NTB (2015, 2019, 2023).</p>
+            </div>
+          </div>
+        </div>
+ 
+        <div class="bencana-card">
+          <div class="card-header"><span class="card-emoji">🚣🏿‍♂️</span><div><div class="card-subtitle">Bencana #5</div><div class="card-title">Banjir</div></div></div>
+          <div class="card-body">
+            <span class="card-tag tag-blue">Hidrologis</span>
+            <p><strong>Pengertian:</strong> Peristiwa bencana berupa naiknya volume dan debit air secara berlebih yang mengakibatkan daratan yang biasanya kering menjadi terendam.</p>
+          </div>
+          <button class="expand-btn" onclick="toggleDetail(this)">Lihat Dampak & Kasus <span class="expand-arrow">▼</span></button>
+          <div class="detail-section">
+            <div class="inner">
+              <h4>Dampak</h4>
+              <p>Merendam rumah dan permukiman warga, merusak infrastruktur umum and areal persawahan, melumpuhkan aktivitas ekonomi, serta memicu wabah penyakit menular seperti diare, leptospirosis, dan infeksi kulit.</p>
+              <h4>Kasus di Indonesia</h4>
+              <p>Banjir Bandang Sumatra Barat (2024), Banjir Demak (2024), Banjir Jakarta (2020).</p>
+            </div>
+          </div>
+        </div>
+ 
+        <div class="bencana-card">
+          <div class="card-header"><span class="card-emoji">🔥</span><div><div class="card-subtitle">Bencana #6</div><div class="card-title">Kebakaran Hutan</div></div></div>
+          <div class="card-body">
+            <span class="card-tag tag-orange">Ekologis</span>
+            <p><strong>Pengertian:</strong> Peristiwa terbakarnya areal hutan atau lahan gambut, baik akibat faktor alam yang terik maupun karena kesengajaan perbuatan manusia.</p>
+          </div>
+          <button class="expand-btn" onclick="toggleDetail(this)">Lihat Dampak & Kasus <span class="expand-arrow">▼</span></button>
+          <div class="detail-section">
+            <div class="inner">
+              <h4>Dampak</h4>
+              <p>Menyebabkan rusaknya habitat flora fauna, kabut asap tebal yang membahayakan kesehatan pernapasan, memicu gangguan penerbangan, serta berkontribusi terhadap emisi gas rumah kaca dan pemanasan global.</p>
+              <h4>Kasus di Indonesia</h4>
+              <p>Kebakaran lahan di Provinsi Riau, Sumatra Selatan, dan Kalimantan (2015, 2019).</p>
+            </div>
+          </div>
+        </div>
+ 
+        <div class="bencana-card">
+          <div class="card-header"><span class="card-emoji">🌊</span><div><div class="card-subtitle">Bencana #7</div><div class="card-title">Tsunami</div></div></div>
+          <div class="card-body">
+            <span class="card-tag tag-blue">Oseanografis</span>
+            <p><strong>Pengertian:</strong> Gelombang air laut dalam skala raksasa yang terjadi karena usikan atau gangguan pada dasar laut seperti pergeseran lempeng, gempa bumi bawah laut, letusan gunung api, hingga longsor.</p>
+          </div>
+          <button class="expand-btn" onclick="toggleDetail(this)">Lihat Dampak & Kasus <span class="expand-arrow">▼</span></button>
+          <div class="detail-section">
+            <div class="inner">
+              <h4>Dampak</h4>
+              <p>Menghantam permukiman pesisir, menghilangkan nyawa penduduk secara massal, merusak infrastruktur fisik pesisir, menenggelamkan vegetasi bakau, dan mencemari sumber air tanah dengan air garam laut.</p>
+              <h4>Kasus di Indonesia</h4>
+              <p>Tsunami Aceh (2004), Tsunami Palu (2018), Tsunami Selat Sunda (2018).</p>
+            </div>
+          </div>
+        </div>
+ 
+        <div class="bencana-card">
+          <div class="card-header"><span class="card-emoji">🌪️</span><div><div class="card-subtitle">Bencana #8</div><div class="card-title">Angin Puting Beliung</div></div></div>
+          <div class="card-body">
+            <span class="card-tag tag-gray">Meteorologis</span>
+            <p><strong>Pengertian:</strong> Fenomena angin yang berputar sangat kencang bersumber dari bentukan awan badai (Kumulonimbus) yang biasanya berlangsung singkat.</p>
+          </div>
+          <button class="expand-btn" onclick="toggleDetail(this)">Lihat Dampak & Kasus <span class="expand-arrow">▼</span></button>
+          <div class="detail-section">
+            <div class="inner">
+              <h4>Dampak</h4>
+              <p>Mengangkat atap rumah, merobohkan baliho, menumbangkan pohon dan tiang listrik, serta dapat menimbulkan jatuhnya korban jiwa jika tertimpa material bangunan.</p>
+              <h4>Kasus di Indonesia</h4>
+              <p>Angin puting beliung di Rancaekek, Jawa Barat (2024), Sidoarjo (2021).</p>
+            </div>
+          </div>
+        </div>
+ 
+      </div>
+    </div>
+ 
+    <!-- VIDEO -->
+    <div id="video" class="section">
+      <div class="video-wrap">
+        <div class="video-card">
+          <video controls><source src="Dampak_Bencana_Alam (1).mp4" type="video/mp4"></video>
+          <div class="video-info">
+            <h3>🎬 Siklus Bencana Alam</h3>
+            <p>Tonton video ini untuk memahami dampak akibat terjadinya bencana terhadap kehidupan. Perhatikan setiap materi yang dijelaskan!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- MAJALAH -->
+    <div id="majalah" class="section">
+      <div class="majalah-wrap">
+        <div class="majalah-card">
+          <iframe src="https://heyzine.com/flip-book/532cfb6b8f.html" allowfullscreen title="Majalah Kebencanaan"></iframe>
+          <div class="majalah-info">
+            <a href="https://heyzine.com/flip-book/532cfb6b8f.html" target="_blank">🔗 Buka di Tab Baru</a>
+            <span>Flip majalah interaktif tentang kebencanaan Indonesia</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODUL BUKU TEKS -->
+    <div id="modul" class="section">
+      <div class="materi-grid" style="margin-bottom: 30px;">
+        <div class="bencana-card" style="padding: 20px;">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+            <span style="font-size:32px;">📖</span>
+            <h3 style="color:var(--blue); font-family:'Fredoka One', cursive; margin:0;">Buku Geografi Kelas XI Edisi Revisi</h3>
+          </div>
+          <p style="font-size:14px; margin-top:8px;">Materi terdapat pada halaman 214 - 229</p>
+        </div>
+
+        <div class="bencana-card" style="padding: 20px;">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+            <span style="font-size:32px;">📑</span>
+            <h3 style="color:var(--blue); font-family:'Fredoka One', cursive; margin:0;">Buku Geografi Kelas XI Edisi Lama</h3>
+          </div>
+          <p style="font-size:14px; margin-top:8px;">Materi terdapat pada halaman 182 - 185</p>
+        </div>
+      </div>
+
+      <!-- FILE PDF LANGSUNG + TAUTAN DIRECT DOWNLOAD VALID -->
+      <div style="max-width:900px; margin:0 auto 40px; padding:0 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin: 20px 0 16px; gap: 10px;">
+          <h2 class="section-title-white" style="margin:0; text-align: left;">Buku Geografi Kelas XI Edisi Revisi</h2>
+          <a href="https://docs.google.com/uc?export=download&id=1A3nL7R8LK04kcEACW5n8N_LRZXlq8LTG" style="background: var(--yellow); color: var(--blue); padding: 8px 20px; border-radius: 99px; font-weight: 800; font-size: 13px; text-decoration: none; box-shadow: 0 4px 15px rgba(0,0,0,0.15); transition: transform 0.2s;">📥 Download File PDF</a>
+        </div>
+        <div style="background:#fff; border-radius:20px; overflow:hidden; box-shadow:var(--card-shadow); margin-bottom:40px;">
+          <iframe src="https://drive.google.com/file/d/1A3nL7R8LK04kcEACW5n8N_LRZXlq8LTG/preview" style="width:100%; height:500px; border:none; display:block;" title="Buku Geografi Kelas XI Edisi Revisi"></iframe>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin: 20px 0 16px; gap: 10px;">
+          <h2 class="section-title-white" style="margin:0; text-align: left;">Buku Geografi Kelas XI Edisi Lama</h2>
+          <a href="https://docs.google.com/uc?export=download&id=1EwkE2wg-pl5ndIVwU8hdMYsvdW-R-ZTO" style="background: var(--yellow); color: var(--blue); padding: 8px 20px; border-radius: 99px; font-weight: 800; font-size: 13px; text-decoration: none; box-shadow: 0 4px 15px rgba(0,0,0,0.15); transition: transform 0.2s;">📥 Download File PDF</a>
+        </div>
+        <div style="background:#fff; border-radius:20px; overflow:hidden; box-shadow:var(--card-shadow);">
+          <iframe src="https://drive.google.com/file/d/1EwkE2wg-pl5ndIVwU8hdMYsvdW-R-ZTO/preview" style="width:100%; height:500px; border:none; display:block;" title="Buku Geografi Kelas XI Edisi Lama"></iframe>
+        </div>
+      </div>
+    </div>
+        
+    <!-- KUIS -->
+    <div id="kuis" class="section">
+      <div class="kuis-wrap">
+        <div id="quiz-intro" class="kuis-intro-card">
+          <div style="font-size:60px;margin-bottom:12px">🎯</div>
+          <h2>Kuis Dampak Kebencanaan</h2>
+          <p>Uji pemahamanmu dengan menjawab 25 soal pilihan ganda interaktif seputar dampak kebencanaan! Penjelasan jawaban akan langsung muncul di setiap nomor.</p>
+          <button class="kuis-start-btn" onclick="startQuiz()">Mulai Kuis! 🚀</button>
+        </div>
+        <div id="quiz-area" class="quiz-container">
+          <div class="quiz-card">
+            <div class="quiz-progress" id="quiz-progress"></div>
+            <div class="quiz-qnum" id="quiz-qnum"></div>
+            <div class="quiz-q" id="quiz-question"></div>
+            <div class="quiz-options" id="quiz-options"></div>
+            <div class="quiz-feedback" id="quiz-feedback"></div>
+            <button class="quiz-next-btn" id="quiz-next" onclick="nextQuestion()">Pertanyaan Berikutnya ➜</button>
+          </div>
+        </div>
+        <div class="quiz-result" id="quiz-result">
+          <div style="font-size:48px">🏆</div>
+          <div class="result-score" id="result-score"></div>
+          <div class="result-label" id="result-label"></div>
+          <div class="result-grade" id="result-grade"></div>
+          <div class="result-msg" id="result-msg"></div>
+          <button class="retry-btn" onclick="retryQuiz()">🔄 Coba Lagi</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME -->
+    <div id="game" class="section">
+      <div class="game-wrap">
+        <div class="kuis-intro-card">
+          <div style="font-size:60px;margin-bottom:12px">🎮</div>
+          <h2>Memory Game Bencana</h2>
+          <p>Latih daya ingatmu! Temukan pasangan kartu bencana yang sama dengan langkah sesedikit mungkin.</p>
+          <div class="game-stats">
+            <span>Langkah: <span id="moves">0</span></span>
+            <span>Waktu: <span id="time">0</span>s</span>
+          </div>
+          <button class="kuis-start-btn" onclick="initGame()">Mulai Ulang Game 🔄</button>
+          <div class="memory-game" id="memory-board"></div>
+        </div>
+      </div>
+    </div>
+ 
+    <div class="footer">Geografi Kelas 11 Dampak Kebencanaan Terhadap Kehidupan · Dibuat oleh Fani Latifah Nur Khasanah dan Dea Aulia Putri</div>
+  </div>
+</div>
+ 
+<script>
+// ===== COVER DECORATION =====
+(function(){
+  const cs = document.getElementById('cstars');
+  for(let i=0;i<90;i++){
+    const s=document.createElement('div'); s.className='star';
+    const sz=Math.random()*3+1;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*3+1).toFixed(1)}s;animation-delay:${(Math.random()*5).toFixed(1)}s`;
+    cs.appendChild(s);
+  }
+  const emojis=['🌋','🚣🏿‍♂️','🌪️','🔥','⛰️','🌵','𫄱','🌊','💧','🌧️','⚡','🌿'];
+  const cf=document.getElementById('cfloats');
+  for(let i=0;i<14;i++){
+    const f=document.createElement('div'); f.className='float-emoji';
+    f.textContent=emojis[i%emojis.length];
+    f.style.cssText=`left:${Math.random()*100}%;--d2:${(Math.random()*14+8).toFixed(1)}s;animation-delay:${(Math.random()*12).toFixed(1)}s`;
+    cf.appendChild(f);
+  }
+})();
+ 
+// ===== AUDIO =====
+const bga=document.getElementById('bga');
+const mdisc=document.getElementById('mdisc');
+const mbtn=document.getElementById('mbtn');
+const mstat=document.getElementById('mstat');
+const mp=document.getElementById('mini-player');
+ 
+function enterApp(){
+  const cover=document.getElementById('cover');
+  cover.classList.add('hide');
+  setTimeout(()=>{
+    cover.style.display='none';
+    document.getElementById('app').classList.add('on');
+    mp.classList.add('on');
+  },850);
+  bga.volume=0.4;
+  bga.play().then(()=>{
+    mdisc.classList.add('spin');
+    mstat.textContent='Sedang diputar ♪';
+    mbtn.textContent='⏸';
+  }).catch(()=>{
+    mstat.textContent='Klik ▶ untuk putar';
+    mbtn.textContent='▶';
+  });
+}
+
+// ===== NAV: BACK TO HOME =====
+function backToHome(){
+  const cover = document.getElementById('cover');
+  cover.style.display = 'flex'; 
+  setTimeout(() => {
+    cover.classList.remove('hide');
+    document.getElementById('app').classList.remove('on');
+    mp.classList.remove('on'); 
+  }, 50);
+}
+ 
+function toggleAudio(){
+  if(bga.paused){
+    bga.play();
+    mdisc.classList.add('spin');
+    mstat.textContent='Sedang diputar ♪';
+    mbtn.textContent='⏸';
+  } else {
+    bga.pause();
+    mdisc.classList.remove('spin');
+    mstat.textContent='Dijeda';
+    mbtn.textContent='▶';
+  }
+}
+ 
+// ===== NAV =====
+function showSec(id,idx){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+}
+ 
+// ===== EXPAND =====
+function toggleDetail(btn){
+  const d=btn.nextElementSibling;
+  const a=btn.querySelector('.expand-arrow');
+  d.classList.toggle('open');
+  a.classList.toggle('open');
+}
+ 
+// ===== QUIZ DATA (25 QUESTIONS) =====
+const qs=[
+  {q:"Apa dampak jangka panjang positif dari letusan gunung berapi terhadap pertanian?",opts:["Menghancurkan semua tanaman","Abu vulkanik menyuburkan tanah","Menghasilkan mineral berbahaya","Memperkecil lahan pertanian"],ans:1,ex:"Abu vulkanik mengandung mineral yang menyuburkan tanah dalam jangka panjang setelah mengendap."},
+  {q:"Penyakit yang sering muncul setelah bencana banjir adalah...",opts:["Malaria & demam berdarah saja","Diare, leptospirosis, & penyakit kulit","Influenza & pneumonia","Kanker & diabetes"],ans:1,ex:"Banjir mencemari sumber air bersih sehingga memicu diare, leptospirosis dari kotoran tikus, dan penyakit kulit."},
+  {q:"Tanah longsor terjadi ketika...",opts:["Cuaca terlalu panas","Massa tanah/batuan bergerak turun lereng akibat kehilangan stabilitas","Gempa bumi selalu terjadi bersamaan","Angin kencang menerpa lereng gunung"],ans:1,ex:"Tanah longsor adalah gerakan massa tanah/batuan menuruni lereng akibat gangguan kestabilan, sering dipicu hujan lebat."},
+  {q:"Indonesia berada di pertemuan berapa lempeng tektonik?",opts:["2 lempeng","3 lempeng","4 lempeng","5 lempeng"],ans:1,ex:"Indonesia berada di pertemuan 3 lempeng tektonik besar utama: lempeng Indo-Australia, Eurasia, dan Pasifik."},
+  {q:"Kekeringan paling berdampak pada sektor...",opts:["Telekomunikasi","Perbankan","Pertanian & ketahanan pangan","Industri manufaktur"],ans:2,ex:"Kekeringan langsung mengancam ketahanan pangan karena menyebabkan gagal panen dan kematian ternak."},
+  {q:"Dampak tidak langsung tsunami terhadap perekonomian adalah….",opts:["Gelombang tinggi","Kerusakan pelabuhan","Menurunnya aktivitas perdagangan","Air laut surut","Gempa bawah laut"],ans:2,ex:"Menurunnya aktivitas perdagangan merupakan dampak tidak langsung (sekunder) di bidang ekonomi akibat lumpuhnya infrastruktur/akses pasar pasca-tsunami."},
+  {q:"Sebuah daerah mengalami longsor akibat pembukaan lahan di lereng. Dampak tersebut menunjukkan bahwa bencana dipengaruhi oleh….",opts:["Faktor kosmik","Faktor ekstraterestrial","Faktor laut","Faktor suhu","Faktor manusia"],ans:4,ex:"Aktivitas pembukaan lahan atau deforestasi di wilayah lereng curam tanpa struktur penahan merupakan bukti nyata kontribusi negatif dari faktor manusia."},
+  {q:"Suatu daerah mengalami gempa besar. Pemerintah telah membangun kembali sekolah, tetapi angka putus sekolah tetap tinggi. Setelah dianalisis, penyebabnya adalah trauma siswa dan orang tua serta penurunan pendapatan keluarga. Kesimpulan paling tepat terkait dampak bencana tersebut adalah….",opts:["Dampak hanya bersifat fisik","Dampak utama adalah lingkungan","Dampak sosial-ekonomi lebih dominan dibanding fisik","Tidak ada hubungan antara ekonomi dan pendidikan","Dampak hanya terjadi saat bencana berlangsung"],ans:2,ex:"Trauma psikologis (sosial) dan penurunan pendapatan (ekonomi) yang berujung pada masalah pendidikan membuktikan dampak sosial-ekonomi sering kali bertahan lebih dominan pasca-bencana."},
+  {q:"Suatu kota mengalami banjir setiap tahun. Data menunjukkan bahwa daerah resapan air berkurang 40% dalam 10 tahun terakhir akibat pembangunan permukiman. Jika kondisi ini tidak berubah, maka dampak yang paling logis terjadi adalah….",opts:["Intensitas banjir menurun","Frekuensi banjir berkurang","Risiko dan dampak banjir semakin besar","Lingkungan menjadi lebih stabil","Kualitas air meningkat"],ans:2,ex:"Berkurangnya daerah resapan air (catchment area) secara masif secara otomatis meningkatkan volume limpasan permukaan, membuat risiko dan skala dampak banjir kian membesar."},
+  {q:"Setelah tsunami, pelabuhan utama rusak total. Pemerintah fokus membangun kembali pelabuhan dibanding sektor lain. Keputusan tersebut paling tepat karena….",opts:["Pelabuhan hanya berfungsi untuk pariwisata","Pelabuhan tidak berpengaruh pada ekonomi","Pelabuhan hanya penting untuk nelayan","Pelabuhan merupakan pusat distribusi dan aktivitas ekonomi","Pelabuhan tidak terkait dengan bencana"],ans:3,ex:"Pelabuhan bertindak sebagai pintu gerbang logistik utama. Pemulihannya krusial untuk menyalurkan bantuan serta menggerakkan kembali roda perekonomian wilayah terpapar."},
+  {q:"Setelah bencana, banyak penduduk pindah ke daerah lain dan tidak kembali. Dalam jangka panjang, kondisi ini dapat menyebabkan….",opts:["Peningkatan curah hujan","Perubahan struktur penduduk dan tenaga kerja","Penurunan kualitas tanah","Peningkatan kepadatan penduduk","Tidak ada perubahan wilayah"],ans:1,ex:"Migrasi permanen (bedol desa/urbanisasi paksa) dalam skala besar akan mengubah piramida, komposisi, serta ketersediaan angkatan kerja produktif di wilayah asal."},
+  {q:"Kebaran hutan terjadi setiap tahun dan menyebabkan kabut asap berkepanjangan. Jika tidak ditangani serius, dampak paling kompleks yang mungkin terjadi adalah….",opts:["Krisis kesehatan, ekonomi, dan lingkungan secara bersamaan","Hanya kerusakan hutan","Hanya gangguan kesehatan sementara","Peningkatan kualitas udara","Penurunan suhu global"],ans:0,ex:"Kabut asap mengganggu kesehatan (ISPA), melumpuhkan transportasi & wisata (ekonomi), serta memusnahkan biodiversitas dan melepas emisi karbon tinggi (环境)."},
+  {q:"Kekeringan menyebabkan gagal panen di suatu wilayah selama dua tahun berturut-turut. Dampak lanjutan yang paling berpotensi muncul adalah….",opts:["Stabilitas harga pangan","Penurunan jumlah kebutuhan air","Kerawanan pangan dan kemiskinan meningkat","Peningkatan produksi pertanian","Penurunan konflik sosial"],ans:2,ex:"Gagal panen berkepanjangan (puso) memicu kelangkaan suplai komoditas dasar, yang secara berantai menaikkan angka kemiskinan dan memicu kerawanan pangan."},
+  {q:"Gempa dengan kekuatan yang sama terjadi di dua wilayah berbeda. Wilayah A mengalami kerusakan besar, sedangkan wilayah B relatif aman. Faktor yang paling memengaruhi perbedaan dampak tersebut adalah….",opts:["Tingkat kerentanan wilayah","Suhu udara","Warna tanah","Kecepatan angin","Waktu kejadian"],ans:0,ex:"Dampak kerusakan tidak hanya dipicu oleh magnitudo gempa, melainkan juga tingkat kerentanan wilayah seperti kualitas konstruksi bangunan, kepadatan penduduk, dan kesiapan mitigasi."},
+  {q:"Suatu daerah rawan longsor tetap digunakan untuk permukiman tanpa mitigasi. Jika terjadi hujan ekstrem, dampak yang paling mungkin adalah….",opts:["Tidak terjadi longsor","Kerusakan besar dan korban jiwa tinggi","Tanah menjadi lebih kuat","Lingkungan menjadi stabil","Dampak berkurang"],ans:1,ex:"Kombinasi antara kerentanan struktural (permukiman tanpa mitigasi di zona merah) dan pemicu alami (hujan ekstrem) berisiko tinggi memicu bencana fatal dengan korban jiwa besar."},
+  {q:"Abrasi pantai menyebabkan garis pantai mundur hingga 10 meter per tahun. Dalam jangka panjang, dampak paling serius adalah….",opts:["Tidak ada perubahan signifikan","Peningkatan hasil laut","Penurunan suhu","Migrasi penduduk dan kehilangan wilayah","Bertambahnya lahan permukiman"],ans:3,ex:"Mundurnya garis pantai secara konsisten merusak infrastruktur pesisir, mengikis daratan kedaulatan, serta memaksa masyarakat nelayan melakukan relokasi tempat tinggal."},
+  {q:"Setelah bencana, pemerintah menerapkan pembangunan berbasis mitigasi (bangunan tahan gempa, jalur evakuasi, dll). Dampak jangka panjang dari kebijakan tersebut adalah….",opts:["Bencana tidak akan terjadi lagi","Tidak ada perubahan","Ketahanan masyarakat terhadap bencana meningkat","Risiko bencana meningkat","Kerentanan meningkat"],ans:2,ex:"Meskipun fenomena alamiah bencana tidak bisa dihentikan, kesiapan struktural dan kultural (pembangunan berbasis mitigasi) terbukti efektif menaikkan kapasitas resiliensi masyarakat."},
+  {q:"Setelah banjir, muncul berbagai penyakit akibat air tercemar. Hal ini menunjukkan bahwa bencana memiliki hubungan dengan….",opts:["Faktor kosmik","Tidak berpengaruh pada manusia","Hanya faktor ekonomi","Hanya faktor alam","Dampak lanjutan pada kesehatan masyarakat"],ans:4,ex:"Mewabahnya penyakit pasca-banjir seperti diare atau leptospirosis merupakan representasi nyata dari dampak turunan (secondary effects) di sektor kesehatan publik."},
+  {q:"Longsor terjadi akibat kombinasi curah hujan tinggi dan penggundulan hutan. Jika salah satu faktor dihilangkan, maka kemungkinan dampaknya adalah….",opts:["Bencana pasti terjadi","Risiko tetap sama","Risiko dapat berkurang","Dampak meningkat","Tidak ada perubahan"],ans:2,ex:"Dengan melakukan reboisasi (menghilangkan faktor penggundulan hutan), stabilitas lereng akan terjaga melalui cengkeraman akar pohon sehingga risiko potensi longsor dapat ditekankan."},
+  {q:"Di suatu wilayah, kejadian angin puting beliung semakin sering terjadi dalam lima tahun terakhir. Masyarakat sebenarnya sudah mengetahui tanda-tanda awal, tetapi sebagian besar tetap tidak melakukan tindakan pencegahan karena menganggap dampaknya kecil dan bersifat sementara. Jika kondisi ini terus berlanjut, kemungkinan dampak yang paling tepat adalah....",opts:["Frekuensi puting beliung akan menurun karena masyarakat sudah mengetahui tandanya","Kerusakan akan tetap rendah karena puting beliung hanya berdurasi singkat","Tidak akan terjadi korban karena masyarakat sudah memiliki pengetahuan dasar","Risiko kerugian material dan cedera fisik masyarakat akan semakin meningkat","Dampak hanya terbatas pada lingkungan tanpa memengaruhi kehidupan sosial"],ans:3,ex:"Apatisme atau pengabaian peringatan dini tanpa adanya aksi mitigasi nyata akan melipatgandakan kerentanan, sehingga risiko kerugian harta benda dan luka fisik makin tinggi saat puting beliung menerjang."},
+  {q:"Kecepatan gelombang tsunami di laut dalam bisa mencapai...",opts:["50 km/jam","200 km/jam","800 km/jam","1500 km/jam"],ans:2,ex:"Di laut dalam yang dalam, tsunami bergerak dengan kecepatan luar biasa tinggi, dapat mencapai kisaran 800 km/jam, setara kecepatan pesawat jet penumpang."},
+  {q:"Dampak kebakaran hutan yang bersifat lintas batas negara adalah...",opts:["Banjir lahar dingin","Kabut asap (haze)","Tsunami di pesisir","Longsor di perbatasan"],ans:1,ex:"Asap hasil kebakaran biomassa lahan gambut/hutan sering terbawa angin monsun melewati batas kedaulatan negara, mengganggu trajektori penerbangan internasional dan polusi regional."},
+  {q:"Angin puting beliung terbentuk dari awan...",opts:["Stratus","Cirrus","Kumulonimbus","Nimbostratus"],ans:2,ex:"Awan Kumulonimbus (Cb) merupakan awan konvektif pekat bertingkat yang menyimpan energi instabilitas besar, pemicu utama cuaca ekstrem, kilat, serta pusaran puting beliung."},
+  {q:"Salah satu dampak positif gempa bumi adalah...",opts:["Menghancurkan bangunan bertingkat","Mineral dan batu mulia naik ke permukaan","Membentuk tsunami pasti","Memperparah kekeringan"],ans:1,ex:"Deformasi tektonik berupa patahan atau sesar dapat mendorong kantong-kantong magma dangkal atau urat mineral ekonomis (emas, perak) lebih dekat ke permukaan litosfer."},
+  {q:"Wilayah Indonesia paling rawan kekeringan adalah...",opts:["Kalimantan & Papua","NTT & NTB","Aceh & Sumatera Utara","DKI Jakarta & Bali"],ans:1,ex:"Secara klimatologis, NTT dan NTB memiliki musim kemarau yang jauh lebih panjang serta curah hujan tahunan yang relatif rendah dibandingkan wilayah barat Indonesia."}
+];
+
+let cq=0,sc=0,done=false;
+ 
+function startQuiz(){
+  cq=0; sc=0; done=false;
+  document.getElementById('quiz-intro').style.display='none';
+  document.getElementById('quiz-area').classList.add('active');
+  document.getElementById('quiz-result').classList.remove('show');
+  renderQ();
+}
+function renderQ(){
+  const q=qs[cq];
+  let p=''; for(let i=0;i<qs.length;i++) p+=`<div class="dot ${i<cq?'done':i===cq?'current':''}"></div>`;
+  document.getElementById('quiz-progress').innerHTML=p;
+  document.getElementById('quiz-qnum').textContent=`Soal ${cq+1} dari ${qs.length}`;
+  document.getElementById('quiz-question').textContent=q.q;
+  
+  const labelHuruf=['A','B','C','D','E'];
+  document.getElementById('quiz-options').innerHTML=q.opts.map((o,i)=>`<button class="quiz-opt" onclick="ans(${i})"><span class="quiz-label">${labelHuruf[i]}</span>${o}</button>`).join('');
+  
+  const fb=document.getElementById('quiz-feedback'); fb.className='quiz-feedback'; fb.style.display='none';
+  document.getElementById('quiz-next').className='quiz-next-btn';
+  done=false;
+}
+function ans(i){
+  if(done) return; done=true;
+  const q=qs[cq]; const opts=document.querySelectorAll('.quiz-opt'); opts.forEach(o=>o.disabled=true);
+  if(i===q.ans){opts[i].classList.add('correct'); sc++; showFB(true,'✅ Betul banget! '+q.ex);}
+  else{opts[i].classList.add('wrong'); opts[q.ans].classList.add('correct'); showFB(false,'❌ Kurang tepat. '+q.ex);}
+  const nb=document.getElementById('quiz-next');
+  nb.textContent=cq<qs.length-1?'Pertanyaan Berikutnya ➜':'Lihat Hasil Akhir 🏆';
+  nb.classList.add('show');
+}
+function showFB(ok,msg){
+  const fb=document.getElementById('quiz-feedback');
+  fb.textContent=msg; fb.className='quiz-feedback show '+(ok?'correct':'wrong'); fb.style.display='block';
+}
+function nextQuestion(){
+  cq++; if(cq>=qs.length) showRes(); else renderQ();
+}
+function showRes(){
+  document.getElementById('quiz-area').classList.remove('active');
+  const pct=Math.round(sc/qs.length*100);
+  document.getElementById('result-score').textContent=sc+'/'+qs.length;
+  let label,grade,gc,msg;
+  if(pct>=90){label='LUAR BIASA! 🎉';grade='Nilai A';gc='#2ec4b6';msg='Kamu master geografi bencana sejati! Pemahamanmu sangat komprehensif!';}
+  else if(pct>=75){label='BAGUS BANGET! 👍';grade='Nilai B';gc='#4caf50';msg='Hebat! Kamu menguasai analisis dampak kebencanaan dengan baik.';}
+  else if(pct>=60){label='CUKUP BAIK! 😊';grade='Nilai C';gc='#ff9800';msg='Sudah paham konsep dasarnya, ayo tingkatkan lagi kesiapan analisismu!';}
+  else{label='SEMANGAT! 💪';grade='Perlu Belajar Lagi';gc='#e63946';msg='Jangan berkecil hati! Yuk ulas kembali materi di tab Modul lalu coba lagi!';}
+  document.getElementById('result-label').textContent=label;
+  const rg=document.getElementById('result-grade'); rg.textContent=grade; rg.style.background=gc+'22'; rg.style.color=gc;
+  document.getElementById('result-msg').textContent=msg;
+  document.getElementById('quiz-result').classList.add('show');
+}
+function retryQuiz(){
+  document.getElementById('quiz-result').classList.remove('show');
+  document.getElementById('quiz-intro').style.display='block';
+}
+
+// ===== GAME =====
+const gameBoard = document.getElementById('memory-board');
+const movesEl = document.getElementById('moves');
+const timeEl = document.getElementById('time');
+let hasFlippedCard = false;
+let lockBoard = false;
+let firstCard, secondCard;
+let moves = 0;
+let matchedPairs = 0;
+let gameTimer;
+let seconds = 0;
+let gameStarted = false;
+
+const textGame = ['Erupsi', 'Tsunami', 'Gempa', 'Tornado', 'Kebakaran Hutan', 'Longsor', 'Kering', 'Banjir'];
+let cards = [...textGame, ...textGame];
+
+function initGame() {
+  clearInterval(gameTimer);
+  seconds = 0;
+  moves = 0;
+  matchedPairs = 0;
+  hasFlippedCard = false;
+  lockBoard = false;
+  gameStarted = false;
+  movesEl.textContent = moves;
+  timeEl.textContent = seconds;
+  gameBoard.innerHTML = '';
+  
+  cards.sort(() => 0.5 - Math.random());
+  
+  cards.forEach(icon => {
+    const card = document.createElement('div');
+    card.classList.add('memory-card');
+    card.dataset.icon = icon;
+    card.innerHTML = `
+      <div class="front-face">${icon}</div>
+      <div class="back-face">?</div>
+    `;
+    card.addEventListener('click', flipCard);
+    gameBoard.appendChild(card);
+  });
+}
+
+function flipCard() {
+  if (lockBoard) return;
+  if (this === firstCard) return;
+  
+  if (!gameStarted) {
+    gameStarted = true;
+    gameTimer = setInterval(() => {
+      seconds++;
+      timeEl.textContent = seconds;
+    }, 1000);
+  }
+
+  this.classList.add('flip');
+
+  if (!hasFlippedCard) {
+    hasFlippedCard = true;
+    firstCard = this;
+    return;
+  }
+
+  secondCard = this;
+  moves++;
+  movesEl.textContent = moves;
+  checkForMatch();
+}
+
+function checkForMatch() {
+  let isMatch = firstCard.dataset.icon === secondCard.dataset.icon;
+  isMatch ? disableCards() : unflipCards();
+}
+
+function disableCards() {
+  firstCard.removeEventListener('click', flipCard);
+  secondCard.removeEventListener('click', flipCard);
+  matchedPairs++;
+  if(matchedPairs === 8) {
+    clearInterval(gameTimer);
+    setTimeout(() => alert(`🎉 Selamat! Kamu menyelesaikan game dalam ${moves} langkah dan ${seconds} detik!`), 500);
+  }
+  resetBoard();
+}
+
+function unflipCards() {
+  lockBoard = true;
+  setTimeout(() => {
+    firstCard.classList.remove('flip');
+    secondCard.classList.remove('flip');
+    resetBoard();
+  }, 1000);
+}
+
+function resetBoard() {
+  [hasFlippedCard, lockBoard] = [false, false];
+  [firstCard, secondCard] = [null, null];
+}
+
+initGame();
+</script>
+</body>
+</html>
